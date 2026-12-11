@@ -1,8 +1,8 @@
--- Command to highlight yanked text
-vim.api.nvim_create_autocmd('TextYankPost', {
-    desc = "Highlight when yanking text",
+-- Highlight yanked and pasted text
+vim.api.nvim_create_autocmd({ 'TextYankPost', 'TextPutPost' }, {
+    desc = "Highlight when yanking or putting text",
     group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
     callback = function()
-        vim.hl.on_yank()
+        vim.hl.hl_op()
     end
 })

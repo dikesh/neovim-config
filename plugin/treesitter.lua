@@ -29,6 +29,7 @@ local parser_installed = {
     "python",
     "query",
     "regex",
+    "roc",
     "scss",
     "terraform",
     "typescript",
@@ -42,7 +43,6 @@ local parser_installed = {
 local ts = require("nvim-treesitter")
 
 vim.defer_fn(function() ts.install(parser_installed) end, 1000)
-ts.update()
 
 -- auto-start highlights & indentation
 vim.api.nvim_create_autocmd("FileType", {
@@ -54,7 +54,7 @@ vim.api.nvim_create_autocmd("FileType", {
         -- indent
         local noIndent = {}
         if hasStarted and not vim.list_contains(noIndent, ctx.match) then
-            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+            vim.bo.indentexpr = ts.indentexpr
         end
     end,
 })

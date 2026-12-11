@@ -2,7 +2,7 @@ vim.pack.add({
     { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range('1.*') },
     'https://github.com/rafamadriz/friendly-snippets',
     'https://github.com/folke/lazydev.nvim',
-    'https://github.com/williamboman/mason.nvim',
+    'https://github.com/mason-org/mason.nvim',
 })
 
 -- blink.cmp setup
@@ -49,6 +49,14 @@ require('blink.cmp').setup {
 
 -- mason setup
 require("mason").setup()
+
+-- lazydev setup
+require('lazydev').setup {
+    library = {
+        "snacks.nvim",
+        { path = "${3rd}/luv/library", words = { "vim%.uv" } },
+    },
+}
 
 -- Get LSP capabilities
 local capabilities = require('blink.cmp').get_lsp_capabilities()
@@ -141,7 +149,7 @@ vim.lsp.config("vue_ls", {
 
             if #ts_clients == 0 then
                 vim.notify(
-                    "Could not find vtsls client required by vue_ls",
+                    "Could not find ts_ls client required by vue_ls",
                     vim.log.levels.ERROR
                 )
                 return
@@ -239,11 +247,16 @@ vim.lsp.enable('fish_ls')
 vim.lsp.config.vala_ls = {
     cmd = { 'vala-language-server' },
     filetypes = { 'vala', 'genie' },
-    root_dir = vim.fs.dirname(
-        vim.fs.find({ 'meson.build', '.git' }, { upward = true })[1]
-    ),
+    root_markers = { '.git', 'meson.build' },
 }
 vim.lsp.enable('vala_ls')
+
+-- Roc Language Server
+vim.lsp.config.roc_ls = {
+    cmd = { "roc", "experimental-lsp" },
+    filetypes = { "roc" },
+}
+vim.lsp.enable("roc_ls")
 
 -- Format on save
 vim.api.nvim_create_autocmd('LspAttach', {
@@ -257,22 +270,30 @@ vim.api.nvim_create_autocmd('LspAttach', {
         if not client then return end
 
         -- Keymaps
-        local opts = { buffer = args.buf }
+        local opts = { buf = args.buf }
         local kmset = vim.keymap.set
         kmset('n', 'gd', function() vim.lsp.buf.definition() end, opts)
         kmset('n', 'gD', function() vim.lsp.buf.declaration() end, opts)
         kmset('n', 'K', function() vim.lsp.buf.hover({ border = "rounded" }) end, opts)
         kmset('n', '<leader>ca', function() vim.lsp.buf.code_action() end, opts)
+        if client:supports_method('textDocument/inlayHint', args.buf) then
+            kmset('n', '<leader>ih', function()
+                vim.lsp.inlay_hint.enable(
+                    not vim.lsp.inlay_hint.is_enabled({ bufnr = args.buf }),
+                    { bufnr = args.buf }
+                )
+            end, { buf = args.buf, desc = "Toggle Inlay Hints" })
+        end
 
         -- Format on save
-        if client.name ~= 'vue_ls' then
+        if client.name ~= 'vue_ls' and client:supports_method('textDocument/formatting', args.buf) then
+            local format_group = vim.api.nvim_create_augroup('lsp-format-' .. client.name, { clear = false })
+            vim.api.nvim_clear_autocmds({ group = format_group, buf = args.buf })
             vim.api.nvim_create_autocmd('BufWritePre', {
-                buffer = args.buf,
-                group = vim.api.nvim_create_augroup('lsp-actions', { clear = false }),
+                buf = args.buf,
+                group = format_group,
                 callback = function()
-                    if client:supports_method('textDocument/formatting') then
-                        vim.lsp.buf.format({ bufnr = args.buf, id = client.id })
-                    end
+                    vim.lsp.buf.format({ bufnr = args.buf, id = client.id })
                 end,
             })
         end

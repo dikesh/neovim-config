@@ -3,11 +3,14 @@ vim.pack.add({ "https://github.com/folke/snacks.nvim" })
 require("snacks").setup {
     explorer = { enabled = true },
     lazygit = { enabled = true },
-    notifier = { enabled = true },
-    scratch = { enabled = true },
     picker = {
         enabled = true,
         prompt = "❯ ",
+        sources = {
+            smart = {
+                filter = { cwd = true },
+            },
+        },
         layouts = {
             default = {
                 layout = {
@@ -55,7 +58,7 @@ kmset('n', "]w", function() Snacks.words.jump(1, false) end, { desc = "Next Refe
 kmset('n', "<leader>e", function() Snacks.explorer.open() end, { desc = "Open Explorer" })
 kmset('n', "<M-C-p>", function() Snacks.picker() end, { desc = "Snacks Picker" })
 -- Picker
-kmset('n', "<C-p>", function() Snacks.picker.smart({ filter = { cwd = true } }) end, { desc = "Find Files" })
+kmset('n', "<C-p>", function() Snacks.picker.smart() end, { desc = "Find Files" })
 kmset('n', "<leader>sf", function() Snacks.picker.files() end, { desc = "Find Files" })
 kmset({ 'n', 'v' }, "<leader>:", function() Snacks.picker.command_history() end, { desc = "Command History" })
 kmset('n', "<leader>/", function() Snacks.picker.git_grep() end, { desc = "Search with Grep" })

@@ -8,17 +8,22 @@ vim.opt.softtabstop = 2
 vim.opt.expandtab = true
 vim.opt.clipboard = "unnamedplus"
 vim.opt.scrolloff = 8
+vim.opt.scrolloffpad = 1
 vim.opt.colorcolumn = "100"
 vim.opt.signcolumn = "yes"
 vim.opt.hlsearch = false
 vim.opt.number = true
 vim.opt.relativenumber = true
+vim.opt.updatetime = 300
 
 -- Toggle relativenumber
 vim.api.nvim_create_autocmd({ "InsertEnter", "InsertLeave" }, {
     group = vim.api.nvim_create_augroup("toggle_rnu", { clear = true }),
-    callback = function(opt) vim.opt.relativenumber = opt.event ~= "InsertEnter" end
-
+    callback = function(opt)
+        if vim.wo.number then
+            vim.wo.relativenumber = opt.event ~= "InsertEnter"
+        end
+    end,
 })
 
 -- Diagnostic config
@@ -37,7 +42,9 @@ vim.diagnostic.config({
         },
     },
     underline = true,
+    virtual_lines = { current_line = true },
 })
 
 -- UI2
+vim.opt.messagesopt:append({ "pager:<CR>", "timeout:4000" })
 require('vim._core.ui2').enable({})

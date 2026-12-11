@@ -54,6 +54,7 @@ M.Init = function()
     local win = v.nvim_open_win(buf, false, buf_options)
     v.nvim_set_option_value("number", false, { win = win })
     v.nvim_set_option_value("relativenumber", false, { win = win })
+    v.nvim_set_option_value("winpinned", true, { win = win })
     v.nvim_win_set_hl_ns(win, ns_id)
 
     M.buf = buf

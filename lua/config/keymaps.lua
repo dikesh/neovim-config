@@ -8,7 +8,6 @@ kmset("n", "<A-j>", ":m .+1<CR>==", { desc = "[M]ove [D]own" })
 kmset("n", "<A-k>", ":m .-2<CR>==", { desc = "[M]ove [U]p" })
 kmset("v", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "[M]ove [B]lock [D]own" })
 kmset("v", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "[M]ove [B]lock [U]p" })
-kmset("n", "<leader>sf", "<CMD>source %<CR>", { desc = "[S]ource [F]ile" })
 kmset("n", "<leader>rr", "<CMD>restart<CR>", { desc = "Restart Neovim" })
 
 -- Add / Delete brackets / quotes around
